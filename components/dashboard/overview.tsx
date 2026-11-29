@@ -1,13 +1,19 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ClipboardList, Package, Users, Warehouse } from "lucide-react"
+import { ClipboardList, Package, ShoppingCart, Users, UsersRound, Warehouse } from "lucide-react"
 import { PageHeader, PageRoot } from "@/components/pages/shared/page-chrome"
 import { RecordPurchaseDialog } from "@/components/products/record-purchase-dialog"
-import { getAllProducts, getAllStaffProfiles, getAllStockPurchases } from "@/lib/api"
+import {
+  getAllCustomerOrders,
+  getAllCustomerProfiles,
+  getAllProducts,
+  getAllStaffProfiles,
+  getAllStockPurchases,
+} from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { asNumber } from "@/lib/display"
-import type { Product, StaffProfile, StockPurchase } from "@/lib/types"
+import type { CustomerOrder, CustomerProfile, Product, StaffProfile, StockPurchase } from "@/lib/types"
 import { PurchasesChart } from "./purchases-chart"
 import { QuickActions } from "./quick-actions"
 import { RecentActivity } from "./recent-activity"
@@ -21,6 +27,8 @@ export function DashboardOverview() {
   const [staff, setStaff] = useState<StaffProfile[] | null>(null)
   const [products, setProducts] = useState<Product[] | null>(null)
   const [purchases, setPurchases] = useState<StockPurchase[] | null>(null)
+  const [customers, setCustomers] = useState<CustomerProfile[] | null>(null)
+  const [orders, setOrders] = useState<CustomerOrder[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [productsFailed, setProductsFailed] = useState(false)
   const mountedRef = useRef(true)
@@ -38,7 +46,9 @@ export function DashboardOverview() {
       getAllStaffProfiles(),
       getAllProducts(),
       getAllStockPurchases(),
-    ]).then(([s, p, pu]) => {
+      getAllCustomerProfiles(),
+      getAllCustomerOrders(),
+    ]).then(([s, p, pu, c, o]) => {
       if (!mountedRef.current) return
       setStaff(s.status === "fulfilled" ? (s.value as StaffProfile[]) : null)
       if (p.status === "fulfilled") {
@@ -49,6 +59,8 @@ export function DashboardOverview() {
         setProductsFailed(true)
       }
       setPurchases(pu.status === "fulfilled" ? (pu.value as StockPurchase[]) : null)
+      setCustomers(c.status === "fulfilled" ? (c.value as CustomerProfile[]) : null)
+      setOrders(o.status === "fulfilled" ? (o.value as CustomerOrder[]) : null)
       setLoading(false)
     })
   }, [session])
@@ -100,6 +112,22 @@ export function DashboardOverview() {
           detail={loading ? "Loading…" : products ? "In catalog" : "Couldn't load"}
           tone="green"
           href="/products"
+        />
+        <StatCard
+          icon={UsersRound}
+          label="Customers"
+          value={customers ? String(customers.length) : "—"}
+          detail={loading ? "Loading…" : customers ? "Profiles" : "Couldn't load"}
+          tone="blue"
+          href="/customers"
+        />
+        <StatCard
+          icon={ShoppingCart}
+          label="Orders"
+          value={orders ? String(orders.length) : "—"}
+          detail={loading ? "Loading…" : orders ? "All orders" : "Couldn't load"}
+          tone="green"
+          href="/orders"
         />
         <StatCard
           icon={ClipboardList}

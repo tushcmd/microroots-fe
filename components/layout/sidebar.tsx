@@ -2,7 +2,18 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Package, Settings, ShieldCheck, Users, X } from "lucide-react"
+import {
+  LayoutDashboard,
+  Package,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  Users,
+  UsersRound,
+  Wallet,
+  X,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Brand } from "./brand"
 import { cn } from "@/lib/utils"
@@ -10,6 +21,10 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Products & Inventory", href: "/products", icon: Package },
+  { label: "Customers", href: "/customers", icon: UsersRound },
+  { label: "Orders", href: "/orders", icon: ShoppingCart },
+  { label: "Suppliers & Riders", href: "/delivery", icon: Truck },
+  { label: "Finance", href: "/finance", icon: Wallet },
   { label: "Staff", href: "/staff", icon: Users },
   { label: "Roles", href: "/roles", icon: ShieldCheck },
   { label: "Settings", href: "/settings", icon: Settings },
