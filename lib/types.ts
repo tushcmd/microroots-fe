@@ -147,6 +147,30 @@ export interface CustomerOrderItem {
   quantity: number | string | null
 }
 
+// --- Finance --------------------------------------------------------------
+// Same caveat: only endpoint paths/methods were documented, no field schema.
+// TODO(backend): confirm field names against a real response.
+export interface Expense {
+  id: number
+  expense_name: string | null
+  amount: number | string | null
+  description?: string | null
+}
+
+export interface ExpensePayment {
+  id: number
+  expense_id: number | null
+  amount: number | string | null
+  payment_date?: string | null
+}
+
+export interface OrderPayment {
+  id: number
+  customer_order_id: number | null
+  amount: number | string | null
+  payment_date?: string | null
+}
+
 export const UNIT_OF_MEASUREMENT = ["piece", "metre", "kg", "other", "not_selected"] as const
 export type UnitOfMeasurement = (typeof UNIT_OF_MEASUREMENT)[number]
 

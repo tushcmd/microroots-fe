@@ -667,6 +667,83 @@ export async function deleteCustomerOrderItem(customer_order_item_id: number): P
   })
 }
 
+// --- Finance ------------------------------------------------------------------
+// NOTE: only endpoint paths/methods were documented; field names inferred
+// from this backend's conventions. TODO(backend): confirm.
+
+export async function getAllExpenses() {
+  const res = await apiCall<unknown>("/finance/get-all-expenses/")
+  return asList(res, ["expenses"])
+}
+
+export async function addExpense(data: {
+  expense_name: string
+  amount: string
+  description?: string
+}): Promise<void> {
+  await apiCall("/finance/add-expense/", { method: "POST", body: JSON.stringify(data) })
+}
+
+export async function editExpense(data: { expense_id: number } & Record<string, unknown>): Promise<void> {
+  await apiCall("/finance/edit-single-expense/", { method: "POST", body: JSON.stringify(data) })
+}
+
+export async function deleteExpense(expense_id: number): Promise<void> {
+  await apiCall("/finance/delete-single-expense/", { method: "POST", body: JSON.stringify({ expense_id }) })
+}
+
+export async function getAllExpensePayments() {
+  const res = await apiCall<unknown>("/finance/get-all-expense-payments/")
+  return asList(res, ["expense_payments"])
+}
+
+export async function addExpensePayment(data: {
+  expense_id: number
+  amount: string
+  payment_date?: string
+}): Promise<void> {
+  await apiCall("/finance/add-expense-payment/", { method: "POST", body: JSON.stringify(data) })
+}
+
+export async function editExpensePayment(
+  data: { expense_payment_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/finance/edit-single-expense-payment/", { method: "POST", body: JSON.stringify(data) })
+}
+
+export async function deleteExpensePayment(expense_payment_id: number): Promise<void> {
+  await apiCall("/finance/delete-single-expense-payment/", {
+    method: "POST",
+    body: JSON.stringify({ expense_payment_id }),
+  })
+}
+
+export async function getAllOrderPayments() {
+  const res = await apiCall<unknown>("/finance/get-all-order-payments/")
+  return asList(res, ["order_payments"])
+}
+
+export async function addOrderPayment(data: {
+  customer_order_id: number
+  amount: string
+  payment_date?: string
+}): Promise<void> {
+  await apiCall("/finance/add-order-payment/", { method: "POST", body: JSON.stringify(data) })
+}
+
+export async function editOrderPayment(
+  data: { order_payment_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/finance/edit-single-order-payment/", { method: "POST", body: JSON.stringify(data) })
+}
+
+export async function deleteOrderPayment(order_payment_id: number): Promise<void> {
+  await apiCall("/finance/delete-single-order-payment/", {
+    method: "POST",
+    body: JSON.stringify({ order_payment_id }),
+  })
+}
+
 // Admin setup aliases (backward-compat with setup form naming)
 export async function createAdminAccount(data: {
   admin_number?: string

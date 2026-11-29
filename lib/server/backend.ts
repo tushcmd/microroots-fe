@@ -6,6 +6,7 @@ const ALLOWED_SEGMENTS = new Set([
   "products",
   "delivery-and-logistics",
   "customer-profile",
+  "finance",
 ])
 
 export function getBackendUrl(): string {
