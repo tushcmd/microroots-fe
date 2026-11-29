@@ -1,7 +1,13 @@
 export const TOKEN_COOKIE = "mr_token"
 export const SESSION_COOKIE = "mr_session"
 
-const ALLOWED_SEGMENTS = new Set(["staff-profile", "products"])
+const ALLOWED_SEGMENTS = new Set([
+  "staff-profile",
+  "products",
+  "delivery-and-logistics",
+  "customer-profile",
+  "finance",
+])
 
 export function getBackendUrl(): string {
   const url = process.env.BACKEND_URL

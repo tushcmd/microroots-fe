@@ -10,6 +10,10 @@ const titleByPath: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/staff": "Staff",
   "/products": "Products",
+  "/customers": "Customers",
+  "/orders": "Orders",
+  "/delivery": "Suppliers & Riders",
+  "/finance": "Finance",
   "/roles": "Roles",
   "/settings": "Settings",
 }
