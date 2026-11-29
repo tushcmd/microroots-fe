@@ -7,11 +7,11 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { editProduct, getAllProductCategories } from "@/lib/api"
+import { editProduct, getAllProductCategories, getAllSuppliers } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { displayText } from "@/lib/display"
 import { notifyError } from "@/lib/notify"
-import { DISCOUNT_TYPE, UNIT_OF_MEASUREMENT, type Product, type ProductCategory } from "@/lib/types"
+import { DISCOUNT_TYPE, UNIT_OF_MEASUREMENT, type Product, type ProductCategory, type Supplier } from "@/lib/types"
 
 type FormState = {
   product_category_id: string
@@ -48,6 +48,7 @@ function EditProductForm({
 }) {
   const { session } = useAuth()
   const [categories, setCategories] = useState<ProductCategory[]>([])
+  const [suppliers, setSuppliers] = useState<Supplier[]>([])
   const [form, setForm] = useState<FormState>(() => initialForm(product))
   const [loading, setLoading] = useState(false)
 
@@ -67,6 +68,24 @@ function EditProductForm({
       })
       .catch(() => {
         if (!cancelled) setCategories([])
+      })
+    getAllSuppliers()
+      .then((data) => {
+        if (cancelled) return
+        const list = data as Supplier[]
+        setSuppliers(list)
+        // Prefer the FK id if the products response includes one; otherwise fall
+        // back to matching the denormalized supplier_name, mirroring the category
+        // match-by-name fallback above. TODO(backend): confirm which field (if
+        // either) the real get-all-products response actually contains.
+        const byName = list.find((s) => s.supplier_name === product.supplier_name)?.id
+        const supplierId = product.supplier_id ?? byName
+        if (supplierId != null) {
+          setForm((f) => ({ ...f, supplier_id: f.supplier_id || String(supplierId) }))
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSuppliers([])
       })
     return () => {
       cancelled = true
@@ -116,8 +135,15 @@ function EditProductForm({
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label>Supplier ID</Label>
-          <Input type="number" value={form.supplier_id} onChange={(e) => set("supplier_id")(e.target.value)} />
+          <Label>Supplier</Label>
+          <Select value={form.supplier_id || undefined} onValueChange={(v) => set("supplier_id")(v ?? "")}>
+            <SelectTrigger><SelectValue placeholder="Select supplier" /></SelectTrigger>
+            <SelectContent>
+              {suppliers.map((s) => (
+                <SelectItem key={s.id} value={String(s.id)}>{displayText(s.supplier_name)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label>Unit of measurement</Label>
