@@ -525,6 +525,82 @@ export async function deleteRider(rider_id: number): Promise<void> {
   })
 }
 
+// --- Customer profile --------------------------------------------------------
+// NOTE: only endpoint paths/methods were documented; field names inferred
+// from this backend's existing conventions. TODO(backend): confirm.
+
+export async function getAllCustomerProfiles() {
+  const res = await apiCall<unknown>("/customer-profile/get-all-customer-profiles/")
+  return asList(res, ["customer_profiles", "customers"])
+}
+
+export async function addCustomerProfile(data: {
+  first_name: string
+  last_name: string
+  phone_number: string
+  email_address?: string
+}): Promise<void> {
+  await apiCall("/customer-profile/add-customer-profile/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function editCustomerProfile(
+  data: { customer_profile_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/customer-profile/edit-single-customer-profile/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function deleteCustomerProfile(customer_profile_id: number): Promise<void> {
+  await apiCall("/customer-profile/delete-single-customer-profile/", {
+    method: "POST",
+    body: JSON.stringify({ customer_profile_id }),
+  })
+}
+
+export async function getAllCustomerProfileImages() {
+  const res = await apiCall<unknown>("/customer-profile/get-all-customer-profile-images/")
+  // GET with no body, like supplier images - assume it returns every customer's
+  // images and callers filter client-side. TODO(backend): confirm filtering.
+  return asList<{ image_id: string; image_url: string; customer_profile_id?: number }>(res, [
+    "image_list",
+    "images",
+  ])
+}
+
+export async function addCustomerProfileImage(customer_profile_id: number, file: File): Promise<void> {
+  const form = new FormData()
+  form.append("customer_profile_id", String(customer_profile_id))
+  form.append("images", file)
+
+  let response: Response
+  try {
+    response = await fetch("/api/proxy/customer-profile/add-customer-profile-image/", {
+      method: "POST",
+      body: form,
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+  } catch {
+    throw new ApiError("Unable to reach the server. Check your connection.", 0)
+  }
+  if (response.status === 502) {
+    throw new ApiError("Unable to reach the server. Check your connection.", 0)
+  }
+  if (!response.ok) throw new ApiError("Couldn't upload the photo.", response.status)
+}
+
+export async function deleteCustomerProfileImage(image_id: number): Promise<void> {
+  await apiCall("/customer-profile/delete-single-customer-profile-image/", {
+    method: "POST",
+    body: JSON.stringify({ image_id }),
+  })
+}
+
 // Admin setup aliases (backward-compat with setup form naming)
 export async function createAdminAccount(data: {
   admin_number?: string

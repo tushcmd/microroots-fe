@@ -109,6 +109,24 @@ export interface Rider {
   email_address?: string | null
 }
 
+// --- Customer profile --------------------------------------------------
+// Same caveat as the delivery module: only endpoint paths/methods were
+// documented. Field names below mirror StaffProfile/Supplier conventions.
+// TODO(backend): confirm against a real response.
+export interface CustomerProfile {
+  id: number
+  first_name: string | null
+  last_name: string | null
+  phone_number: string | null
+  email_address?: string | null
+}
+
+export interface CustomerProfileImage {
+  image_id: string
+  image_url: string
+  customer_profile_id?: number | null
+}
+
 export const UNIT_OF_MEASUREMENT = ["piece", "metre", "kg", "other", "not_selected"] as const
 export type UnitOfMeasurement = (typeof UNIT_OF_MEASUREMENT)[number]
 
