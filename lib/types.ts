@@ -127,6 +127,26 @@ export interface CustomerProfileImage {
   customer_profile_id?: number | null
 }
 
+// --- Customer orders & order items --------------------------------------
+// Same caveat: only endpoint paths/methods were documented, no field schema.
+// Deliberately minimal - status/total fields are NOT included since the
+// docs don't define them (per the task's instruction to only show fields
+// the docs define); add them back once a real response is confirmed.
+// TODO(backend): confirm field names against a real response.
+export interface CustomerOrder {
+  id: number
+  customer_profile_id: number | null
+  created_at?: string | null
+  order_date?: string | null
+}
+
+export interface CustomerOrderItem {
+  id: number
+  customer_order_id: number | null
+  product_id: number | null
+  quantity: number | string | null
+}
+
 export const UNIT_OF_MEASUREMENT = ["piece", "metre", "kg", "other", "not_selected"] as const
 export type UnitOfMeasurement = (typeof UNIT_OF_MEASUREMENT)[number]
 

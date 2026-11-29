@@ -601,6 +601,72 @@ export async function deleteCustomerProfileImage(image_id: number): Promise<void
   })
 }
 
+// --- Customer orders & order items -------------------------------------------
+// NOTE: only endpoint paths/methods were documented; field names inferred
+// from this backend's conventions. TODO(backend): confirm.
+
+export async function getAllCustomerOrders() {
+  const res = await apiCall<unknown>("/customer-profile/get-all-customer-orders/")
+  return asList(res, ["customer_orders", "orders"])
+}
+
+export async function addCustomerOrder(data: {
+  customer_profile_id: number
+}): Promise<void> {
+  await apiCall("/customer-profile/add-customer-order/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function editCustomerOrder(
+  data: { customer_order_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/customer-profile/edit-single-customer-order/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function deleteCustomerOrder(customer_order_id: number): Promise<void> {
+  await apiCall("/customer-profile/delete-single-customer-order/", {
+    method: "POST",
+    body: JSON.stringify({ customer_order_id }),
+  })
+}
+
+export async function getAllCustomerOrderItems() {
+  const res = await apiCall<unknown>("/customer-profile/get-all-customer-order-items/")
+  return asList(res, ["customer_order_items", "order_items"])
+}
+
+export async function addCustomerOrderItem(data: {
+  customer_order_id: number
+  product_id: number
+  quantity: string
+}): Promise<void> {
+  await apiCall("/customer-profile/add-customer-order-item/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function editCustomerOrderItem(
+  data: { customer_order_item_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/customer-profile/edit-single-customer-order-item/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function deleteCustomerOrderItem(customer_order_item_id: number): Promise<void> {
+  await apiCall("/customer-profile/delete-single-customer-order-item/", {
+    method: "POST",
+    body: JSON.stringify({ customer_order_item_id }),
+  })
+}
+
 // Admin setup aliases (backward-compat with setup form naming)
 export async function createAdminAccount(data: {
   admin_number?: string
