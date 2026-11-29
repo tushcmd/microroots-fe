@@ -413,6 +413,118 @@ export async function deleteStaffImage(image_id: number): Promise<void> {
   })
 }
 
+// --- Delivery & logistics: suppliers ---------------------------------------
+// NOTE: only endpoint paths/methods were documented (see AGENTS task docs);
+// field names are inferred from this backend's existing conventions
+// (`<entity>_name`, `<entity>_id` mutation keys). TODO(backend): confirm.
+
+export async function getAllSuppliers() {
+  const res = await apiCall<unknown>("/delivery-and-logistics/get-all-suppliers/")
+  return asList(res, ["suppliers"])
+}
+
+export async function addSupplier(data: {
+  supplier_name: string
+  phone_number?: string
+  email_address?: string
+}): Promise<void> {
+  await apiCall("/delivery-and-logistics/add-supplier/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function editSupplier(
+  data: { supplier_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/delivery-and-logistics/edit-single-supplier/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function deleteSupplier(supplier_id: number): Promise<void> {
+  await apiCall("/delivery-and-logistics/delete-single-supplier/", {
+    method: "POST",
+    body: JSON.stringify({ supplier_id }),
+  })
+}
+
+export async function getAllSupplierImages() {
+  const res = await apiCall<unknown>("/delivery-and-logistics/get-all-supplier-images/")
+  // GET with no body - unlike the staff image list (POST filtered by staff_profile_id),
+  // the docs show this as a plain GET, so assume it returns every supplier's images
+  // and callers filter client-side by supplier_id. TODO(backend): confirm filtering.
+  return asList<{ image_id: string; image_url: string; supplier_id?: number }>(res, [
+    "image_list",
+    "images",
+  ])
+}
+
+export async function addSupplierImage(supplier_id: number, file: File): Promise<void> {
+  const form = new FormData()
+  form.append("supplier_id", String(supplier_id))
+  form.append("images", file)
+
+  let response: Response
+  try {
+    response = await fetch("/api/proxy/delivery-and-logistics/add-supplier-image/", {
+      method: "POST",
+      body: form,
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+  } catch {
+    throw new ApiError("Unable to reach the server. Check your connection.", 0)
+  }
+  if (response.status === 502) {
+    throw new ApiError("Unable to reach the server. Check your connection.", 0)
+  }
+  if (!response.ok) throw new ApiError("Couldn't upload the photo.", response.status)
+}
+
+export async function deleteSupplierImage(image_id: number): Promise<void> {
+  await apiCall("/delivery-and-logistics/delete-single-supplier-image/", {
+    method: "POST",
+    body: JSON.stringify({ image_id }),
+  })
+}
+
+// --- Delivery & logistics: riders -------------------------------------------
+
+export async function getAllRiders() {
+  const res = await apiCall<unknown>("/delivery-and-logistics/get-all-riders/")
+  return asList(res, ["riders"])
+}
+
+export async function addRider(data: {
+  first_name: string
+  last_name: string
+  phone_number?: string
+  email_address?: string
+}): Promise<void> {
+  await apiCall("/delivery-and-logistics/add-rider/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function editRider(
+  data: { rider_id: number } & Record<string, unknown>,
+): Promise<void> {
+  await apiCall("/delivery-and-logistics/edit-single-rider/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function deleteRider(rider_id: number): Promise<void> {
+  await apiCall("/delivery-and-logistics/delete-single-rider/", {
+    method: "POST",
+    body: JSON.stringify({ rider_id }),
+  })
+}
+
 // Admin setup aliases (backward-compat with setup form naming)
 export async function createAdminAccount(data: {
   admin_number?: string

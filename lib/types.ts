@@ -42,6 +42,9 @@ export interface Product {
   minimum_quantity: number | string | null
   product_category_id?: number | null
   supplier_id?: number | null
+  // TODO(backend): unconfirmed - mirrors how `category` is a denormalized name
+  // alongside `product_category_id`; assuming the same shape exists for supplier.
+  supplier_name?: string | null
   unit_of_measurement?: string | null
   discount_type?: string | null
   recommended_discount?: number | string | null
@@ -77,6 +80,33 @@ export interface RoleInstance {
 export interface StaffImage {
   image_id: string
   image_url: string
+}
+
+// --- Delivery & logistics --------------------------------------------------
+// NOTE: Only endpoint paths + methods were documented for this module (no
+// request/response field schema). Field names below are inferred from the
+// conventions already used by Product/ProductCategory/StaffProfile on this
+// same backend (snake_case, `<entity>_name`, `<entity>_id` mutation keys).
+// TODO(backend): confirm against a real response.
+export interface Supplier {
+  id: number
+  supplier_name: string | null
+  phone_number?: string | null
+  email_address?: string | null
+}
+
+export interface SupplierImage {
+  image_id: string
+  image_url: string
+  supplier_id?: number | null
+}
+
+export interface Rider {
+  id: number
+  first_name: string | null
+  last_name: string | null
+  phone_number?: string | null
+  email_address?: string | null
 }
 
 export const UNIT_OF_MEASUREMENT = ["piece", "metre", "kg", "other", "not_selected"] as const

@@ -16,11 +16,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { addProduct, getAllProductCategories } from "@/lib/api"
+import { addProduct, getAllProductCategories, getAllSuppliers } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { displayText } from "@/lib/display"
 import { notifyError } from "@/lib/notify"
-import { DISCOUNT_TYPE, UNIT_OF_MEASUREMENT, type ProductCategory } from "@/lib/types"
+import { DISCOUNT_TYPE, UNIT_OF_MEASUREMENT, type ProductCategory, type Supplier } from "@/lib/types"
 
 const emptyForm = {
   product_category_id: "",
@@ -38,6 +38,7 @@ export function AddProductDialog({ onCreated }: { onCreated?: () => void }) {
   const { session } = useAuth()
   const [open, setOpen] = useState(false)
   const [categories, setCategories] = useState<ProductCategory[]>([])
+  const [suppliers, setSuppliers] = useState<Supplier[]>([])
   const [form, setForm] = useState(emptyForm)
   const [loading, setLoading] = useState(false)
 
@@ -46,6 +47,9 @@ export function AddProductDialog({ onCreated }: { onCreated?: () => void }) {
     getAllProductCategories()
       .then((data) => setCategories(data as ProductCategory[]))
       .catch(() => setCategories([]))
+    getAllSuppliers()
+      .then((data) => setSuppliers(data as Supplier[]))
+      .catch(() => setSuppliers([]))
   }, [open, session])
 
   function update<K extends keyof typeof emptyForm>(key: K, value: string) {
@@ -126,13 +130,24 @@ export function AddProductDialog({ onCreated }: { onCreated?: () => void }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Supplier ID</Label>
-            <Input
-              type="number"
-              placeholder="e.g. 2"
-              value={form.supplier_id}
-              onChange={(e) => update("supplier_id", e.target.value)}
-            />
+            <Label>Supplier</Label>
+            <Select value={form.supplier_id} onValueChange={(v) => update("supplier_id", v ?? "")}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select supplier" />
+              </SelectTrigger>
+              <SelectContent>
+                {suppliers.length === 0 && (
+                  <SelectItem value="" disabled>
+                    No suppliers yet
+                  </SelectItem>
+                )}
+                {suppliers.map((supplier) => (
+                  <SelectItem key={supplier.id} value={String(supplier.id)}>
+                    {displayText(supplier.supplier_name)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-col gap-2">
